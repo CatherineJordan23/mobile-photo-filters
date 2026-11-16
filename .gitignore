@@ -53,3 +53,14 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# Compiled programs
+*.exe
+*.out
+
+# Generated output images
+*_output.ppm
+optimized_output_*.ppm
+
+# Temporary files
+*.o
