@@ -64,3 +64,12 @@ optimized_output_*.ppm
 
 # Temporary files
 *.o
+
+# Temporary benchmark and test outputs
+baseline_*.ppm
+optimized_*.ppm
+benchmark_output.ppm
+compiler_output.ppm
+output_O*.ppm
+test_memory.ppm
+invalid.ppm

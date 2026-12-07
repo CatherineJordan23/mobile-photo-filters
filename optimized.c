@@ -25,10 +25,13 @@ typedef struct {
     Pixel *pixels;
 } Image;
 
+// Function prototypes
+void freeImage(Image *image);
+
 // Limits color values to the valid RGB range
 int clamp(int value) {
     if (value < 0) return 0;
-    if (value > 255) return 225;
+    if (value > 255) return 255;
     return value;
 }
 
@@ -37,11 +40,20 @@ size_t getIndex(int x, int y, int width) {
     return (size_t)y * (size_t)width + (size_t)x;
 }
 
-// Allocates one continuous block of memory for the image.
+// Allocates one contiguous block of memory for the image.
 int allocateImage(Image *image, int width, int height) {
-    image->width = width;
-    image->height = height;
+
+    image->width = 0;
+    image->height = 0;
     image->pixels = NULL;
+
+    if (width <= 0 || height <= 0) {
+        return 0;
+    }
+
+    if ((size_t)width > SIZE_MAX / (size_t)height) {
+        return 0;
+    }
 
     size_t count = (size_t)width * (size_t)height;
 
@@ -54,6 +66,9 @@ int allocateImage(Image *image, int width, int height) {
     if (image->pixels == NULL) {
         return 0;
     }
+
+    image->width = width;
+    image->height = height;
 
     return 1;
 }
@@ -108,9 +123,8 @@ int readImage(const char *filename, Image *image) {
             p->g < 0 || p->g > 255 ||
             p->b < 0 || p->b > 255) {
             printf("Error: Invalid pixel data.\n");
-            free(image->pixels);
-            image->pixels = NULL;
             fclose(file);
+            freeImage(image);
             return 0;
         }
     }

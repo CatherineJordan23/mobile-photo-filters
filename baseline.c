@@ -9,6 +9,7 @@ Date: November 15, 2026
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include <stdint.h>
 
 // Stores the RGB color values for one pixel
 typedef struct {
@@ -25,6 +26,9 @@ typedef struct {
     Pixel **pixels;
 } Image;
 
+// Function prototypes
+void freeImage(Image *image);
+
 // Limit color values to the valid RGB range.
 int clamp(int value) {
     if (value < 0) return 0;
@@ -34,10 +38,17 @@ int clamp(int value) {
 
 // Allocates memory for the image, one row at a time.
 int allocateImage(Image *image, int width, int height) {
-    image->width = width;
-    image->height = height;
+    if (width <= 0 || height <= 0 ||
+    (size_t)height > SIZE_MAX / sizeof(Pixel *) ||
+    (size_t)width > SIZE_MAX / sizeof(Pixel)) {
+    return 0;
+}
 
-    image->pixels = malloc(height * sizeof(Pixel *));
+image->width = width;
+image->height = height;
+image->pixels = NULL;
+
+image->pixels = malloc((size_t)height * sizeof(Pixel *));
 
     if (image->pixels == NULL) {
         return 0;
@@ -103,6 +114,7 @@ int readImage(const char *filename, Image *image) {
                 p->b < 0 || p->b > 255) {
                 printf("Error: Invalid pixel data.\n");
                 fclose(file);
+                freeImage(image);
                 return 0;
             }
         }
